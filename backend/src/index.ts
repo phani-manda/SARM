@@ -11,6 +11,7 @@ import authRoutes from './routes/auth.routes';
 import taskRoutes from './routes/task.routes';
 import { errorHandler } from './middleware/error.middleware';
 import { swaggerOptions } from './config/swagger.config';
+import logger, { httpLogger } from './config/logger';
 
 dotenv.config();
 
@@ -23,6 +24,9 @@ app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
   credentials: true,
 }));
+
+// HTTP Request Logger
+app.use(httpLogger);
 
 // Rate Limiting - Prevent brute force attacks
 const limiter = rateLimit({
@@ -55,12 +59,13 @@ app.use(errorHandler);
 
 // 404 Handler
 app.use((req, res) => {
+  logger.warn('Route not found', { path: req.path, method: req.method });
   res.status(404).json({ error: 'Route not found' });
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📚 API Docs available at http://localhost:${PORT}/api-docs`);
+  logger.info(`🚀 Server running on port ${PORT}`);
+  logger.info(`📚 API Docs available at http://localhost:${PORT}/api-docs`);
 });
 
 export default app;

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError, ValidationError } from '../utils/AppError';
 import { ZodError } from 'zod';
+import logger from '../config/logger';
 
 export const errorHandler = (
   err: Error,
@@ -8,7 +9,12 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  console.error('Error:', err);
+  logger.error('Error occurred', {
+    error: err.message,
+    stack: err.stack,
+    path: req.path,
+    method: req.method,
+  });
 
   // Zod Validation Error
   if (err instanceof ZodError) {
